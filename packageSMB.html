@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Phone Packages</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --brand:#3b2aa5;
+    --accent:#ff2f92;
+    --card:#fff;
+    --text:#1c1c1f;
+    --ring:#ff63b1;
+    --shadow:0 10px 20px rgba(23,24,44,.12);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif;color:var(--text);
+    background:linear-gradient(180deg,#eef0ff 0,#fff 40%,#fff 100%);
+    -webkit-tap-highlight-color:transparent;overflow-x:hidden;
+  }
+
+  /* HEADER */
+  .topbar{
+    position:sticky;top:0;z-index:50;height:56px;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--brand);color:#fff;font-weight:700;
+    box-shadow:0 6px 16px rgba(59,42,165,.35);
+  }
+  .left,.right{position:absolute;top:0;height:56px;display:flex;align-items:center}
+  .left{left:12px}
+  .right{right:12px;gap:12px}
+  .hamburger{width:22px;height:14px;display:grid;gap:3px}
+  .hamburger span{height:2px;background:#fff;border-radius:2px}
+
+  .cart-btn{position:relative;display:grid;place-items:center;width:32px;height:32px;cursor:pointer;background:none;border:none;padding:0}
+  .cart-btn svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:2}
+  .badge{
+    position:absolute;top:-3px;right:-6px;min-width:18px;padding:3px 6px;border-radius:999px;
+    background:var(--accent);color:#fff;font-size:11px;line-height:1;text-align:center;
+    box-shadow:0 6px 12px rgba(255,47,146,.45);
+  }
+
+  /* GRID */
+  .wrap{padding:12px 10px 84px}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:900px;margin:0 auto}
+  .card{
+    background:var(--card);border-radius:16px;padding:10px;box-shadow:var(--shadow);
+    outline:2px solid transparent;transition:transform .16s ease, outline-color .2s ease, box-shadow .2s ease;
+    cursor:pointer;position:relative;display:flex;flex-direction:column;
+  }
+  .card.selected{transform:translateY(-2px);outline-color:var(--ring);box-shadow:0 14px 26px rgba(255,47,146,.25)}
+  .thumb{
+    width:100%;aspect-ratio:3/4;border-radius:12px;overflow:hidden;
+    display:grid;place-items:center;background:linear-gradient(180deg,#ffffff 40%,#edf0ff 100%);
+  }
+  .thumb img{width:92%;height:92%;object-fit:contain;display:block;user-select:none;pointer-events:none}
+  .title{
+    margin:10px 6px 0;font-size:14px;font-weight:600;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:20px;
+  }
+  .mini-cart{
+    position:absolute;right:10px;bottom:10px;width:22px;height:22px;display:grid;place-items:center;border-radius:8px;background:#f5f2ff;pointer-events:none;
+  }
+  .mini-cart img{width:16px;height:16px;object-fit:contain}
+
+  /* DRAWER */
+  .backdrop{
+    position:fixed;inset:0;background:rgba(21,24,44,.38);
+    opacity:0;pointer-events:none;transition:opacity .2s ease;z-index:60;
+  }
+  .backdrop.show{opacity:1;pointer-events:auto}
+  .drawer{
+    position:fixed;top:0;right:0;height:100dvh;width:100vw;max-width:420px;
+    background:linear-gradient(180deg,#f6f7ff 0%,#ffffff 35%);
+    box-shadow:-24px 0 60px rgba(23,24,44,.25);
+    transform:translateX(100%);transition:transform .35s cubic-bezier(.22,.61,.36,1);
+    z-index:70;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);
+  }
+  .drawer.open{transform:translateX(0)}
+  .drawer-header{padding:12px 16px 8px;font-weight:700;font-size:18px;position:sticky;top:0;background:inherit}
+  .list{padding:6px 14px 100px;overflow:auto;-webkit-overflow-scrolling:touch}
+  .cart-item{display:flex;align-items:center;gap:12px;margin:10px 0;padding:12px;background:#fff;border-radius:14px;box-shadow:var(--shadow)}
+  .cart-item img{width:50px;height:50px;object-fit:contain}
+  .cart-title{font-weight:600}
+  .remove{margin-left:auto;border:0;background:#f2f3ff;color:#53586a;border-radius:10px;padding:8px 10px;font-size:13px;cursor:pointer}
+  .checkout{position:sticky;bottom:0;padding:12px 14px 14px;background:linear-gradient(180deg,rgba(246,247,255,0) 0%,#f6f7ff 40%,#f6f7ff 100%)}
+  .btn{width:100%;border:0;border-radius:14px;padding:14px 18px;font-weight:700;font-size:16px;letter-spacing:.2px;color:#fff;background:linear-gradient(180deg,#ff5fb1 0%,#ff2f92 100%);box-shadow:0 16px 30px rgba(255,47,146,.35)}
+
+  /* MODAL */
+  .modal{position:fixed;inset:0;display:grid;place-items:center;z-index:90;visibility:hidden;opacity:0;transition:opacity .2s,visibility .2s}
+  .modal.show{visibility:visible;opacity:1}
+  .sheet{background:#fff;border-radius:20px;padding:22px 22px 18px;width:min(320px,84vw);box-shadow:0 30px 60px rgba(23,24,44,.35);text-align:center}
+
+  .progress-wrap{width:92px;height:92px;margin:0 auto 6px}
+  .progress2{width:92px;height:92px;display:block}
+  .progress2 .track{stroke:#f1e6ff;stroke-width:10;fill:none}
+  .progress2 .ring{stroke:url(#gradRing);stroke-width:10;fill:none;stroke-linecap:round;stroke-dasharray:260;stroke-dashoffset:260}
+  .progress2 .bubble{fill:url(#gradBubble)}
+  .progress2 .tick{stroke:#fff;stroke-width:6;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:50;stroke-dashoffset:50;opacity:0}
+
+  .modal.show .progress2 .ring{animation:ringDraw 1.1s ease forwards}
+  .modal.show .progress2 .tick{animation:tickDraw .5s ease 1.05s forwards}
+
+  @keyframes ringDraw{to{stroke-dashoffset:0}}
+  @keyframes tickDraw{0%{stroke-dashoffset:50;opacity:0}100%{stroke-dashoffset:0;opacity:1}}
+
+  .label{margin-top:6px;font-weight:700}
+</style>
+</head>
+<body>
+
+  <div class="backdrop" id="backdrop"></div>
+
+  <header class="topbar">
+    <div class="left"><div class="hamburger"><span></span><span></span><span></span></div></div>
+    Phone Packages
+    <div class="right">
+      <button class="cart-btn" id="openCart" aria-label="Open cart">
+        <!-- Чистый SVG вместо PNG -->
+        <svg viewBox="0 0 24 24">
+          <path d="M3 5h2l2 10h10l3-7H6" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="9" cy="19" r="1.5" fill="white"/>
+          <circle cx="17" cy="19" r="1.5" fill="white"/>
+        </svg>
+        <span class="badge" id="badge">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="grid" id="grid"></section>
+  </main>
+
+  <aside class="drawer" id="drawer">
+    <div class="drawer-header">Cart</div>
+    <div class="list" id="cartList"></div>
+    <div class="checkout"><button class="btn" id="checkoutBtn">Get insights</button></div>
+  </aside>
+
+  <div class="modal" id="modal">
+    <div class="sheet">
+      <div class="progress-wrap">
+        <svg class="progress2" viewBox="0 0 100 100" aria-hidden="true">
+          <defs>
+            <linearGradient id="gradRing" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ff8ccd"/><stop offset="100%" stop-color="#ff2f92"/>
+            </linearGradient>
+            <radialGradient id="gradBubble" cx="30%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#ff8ccd"/><stop offset="100%" stop-color="#ff2f92"/>
+            </radialGradient>
+          </defs>
+          <circle class="track" cx="50" cy="50" r="41"/>
+          <circle class="ring"  cx="50" cy="50" r="41"/>
+          <circle class="bubble" cx="50" cy="50" r="30"/>
+          <path class="tick" d="M34 52 L44 63 L66 40"/>
+        </svg>
+      </div>
+      <div class="label">Get insights</div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  const products = [
+    { id:"p1", name:"Iphone 15", img:"https://i.ibb.co/XxnBRDS6/15-Black-40-is.png" },
+    { id:"p2", name:"Iphone 16", img:"https://i.ibb.co/MxkCy97f/pink-16-3-is.png" },
+    { id:"p3", name:"Iphone 15 Pro Max", img:"https://i.ibb.co/cSnPsH6V/15-pro-max-white-titan-4-is-kopiya.png" },
+    { id:"p4", name:"Iphone 16", img:"https://i.ibb.co/MxBVR85q/ultramarin-16-3-is.png" },
+    { id:"p5", name:"Iphone 16 Pro Max", img:"https://i.ibb.co/LDcHYXk4/blacktitanium-16pro-MAX-1-is.png" },
+    { id:"p6", name:"Iphone 15", img:"https://i.ibb.co/qYTPbgxr/15-green-4-is.png" },
+    { id:"p7", name:"Iphone 15 Pro Max", img:"https://i.ibb.co/whbmT25Y/15-pro-max-black-titan-4-is-kopiya.png" },
+    { id:"p8", name:"Iphone 15", img:"https://i.ibb.co/1fx2XXd1/15-pink-4-is.png" },
+  ];
+
+  const grid = document.getElementById('grid');
+  const badge = document.getElementById('badge');
+  const drawer = document.getElementById('drawer');
+  const backdrop = document.getElementById('backdrop');
+  const openCart = document.getElementById('openCart');
+  const cartList = document.getElementById('cartList');
+  const checkoutBtn = document.getElementById('checkoutBtn');
+  const modal = document.getElementById('modal');
+
+  const state = { selected:new Map() };
+
+  function cardTemplate(p){
+    const el = document.createElement('article');
+    el.className = 'card';
+    el.dataset.id = p.id;
+    el.innerHTML = `
+      <div class="thumb"><img src="${p.img}" alt="${p.name}"></div>
+      <div class="title">${p.name}</div>
+      <div class="mini-cart">
+        <img src="https://cdn-icons-png.flaticon.com/128/481/481384.png" alt="">
+      </div>`;
+    el.addEventListener('click',()=>toggle(p, el));
+    return el;
+  }
+
+  function renderGrid(){
+    grid.innerHTML = '';
+    products.forEach(p => grid.appendChild(cardTemplate(p)));
+  }
+
+  function toggle(p, el){
+    if(state.selected.has(p.id)){
+      state.selected.delete(p.id);
+      el.classList.remove('selected');
+    }else{
+      state.selected.set(p.id,p);
+      el.classList.add('selected');
+    }
+    badge.textContent = state.selected.size;
+    renderCart();
+  }
+
+  function renderCart(){
+    cartList.innerHTML = '';
+    if(!state.selected.size){
+      cartList.innerHTML = `<div style="text-align:center;color:#7b8190;margin:16px 0">No items added yet.</div>`;
+      return;
+    }
+    [...state.selected.values()].forEach(item=>{
+      const row = document.createElement('div');
+      row.className = 'cart-item';
+      row.innerHTML = `
+        <img src="${item.img}" alt="${item.name}">
+        <div class="cart-title">${item.name}</div>
+        <button class="remove">Remove</button>`;
+      row.querySelector('.remove').addEventListener('click',()=>{
+        state.selected.delete(item.id);
+        const card = grid.querySelector(`[data-id="${item.id}"]`);
+        if(card) card.classList.remove('selected');
+        badge.textContent = state.selected.size;
+        renderCart();
+      });
+      cartList.appendChild(row);
+    });
+  }
+
+  function openDrawer(){ drawer.classList.add('open'); backdrop.classList.add('show'); }
+  function closeDrawer(){ drawer.classList.remove('open'); backdrop.classList.remove('show'); }
+  openCart.addEventListener('click', openDrawer);
+  backdrop.addEventListener('click', closeDrawer);
+
+  checkoutBtn.addEventListener('click', ()=>{
+    if(state.selected.size===0) return;
+    closeDrawer();
+    modal.classList.add('show');
+    setTimeout(()=>{ modal.classList.remove('show'); }, 1600);
+  });
+
+  modal.addEventListener('click', e=>{ if(e.target===modal) modal.classList.remove('show'); });
+
+  renderGrid(); renderCart();
+})();
+</script>
+</body>
+</html>
